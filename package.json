@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:layout": "tsx scripts/check-layout.ts",
+    "test:progress": "tsx scripts/check-progress.ts",
     "ingest": "tsx scripts/ingest-run.ts",
     "ingest:package": "tsx scripts/ingest-package.ts",
     "record": "tsx scripts/record-replay.ts"

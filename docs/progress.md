@@ -28,7 +28,7 @@ current process state; those remain unknown rather than becoming pending/complet
 The initial view is empty until configured. If either harness `state.json` or
 `config.json` is present, both must be valid; a broken checkpoint does not silently
 fall back to native mode. No sample progress is substituted. `npm run preview`
-serves static replay only; the progress
+serves static replay and the explicit example only; the real progress
 and replay-library APIs require `npm run dev`.
 
 ## What the view means
@@ -37,7 +37,6 @@ and replay-library APIs require `npm run dev`.
 |---|---|
 | Plan, state and accepted repeats | Harness `config.json` and `state.json`; accepted evidence is not a goal pass |
 | File updated | Filesystem modification time, not a process heartbeat or original acquisition time |
-| Last read | Time the local adapter read the files |
 | Config | Numeric load/workload/goal fields from saved `config.json`; original file SHA-256 and modification time |
 | Request starts | `metadata.request_start_ns` from standalone records or the latest harness attempt's native files |
 
@@ -61,7 +60,12 @@ observer commands and free-text notes. They are **not executable configs**. Benc
 stage and stream labels are still displayed: use non-sensitive labels. The viewer
 does not verify the runner's acceptance manifests or independently approve results.
 Native `inputs.json`, raw payload exports and saved CLI command strings are not served.
-The suggested `make report` command contains a placeholder path; it is not a process observation.
+Use `make report RUN=/absolute/path/to/results` in the harness checkout for its report.
+
+For the isolated UI example, open `?example=1#progress`.
+The Example badge labels synthetic data; it makes no progress or cluster requests.
+Resources, config tabs and per-repeat result tables are example-only additions,
+not yet backed by the real-data adapter. See [example scope](progress-example.md).
 
 ## Access and limits
 

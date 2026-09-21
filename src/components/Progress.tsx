@@ -2,16 +2,19 @@ import { Fragment, useEffect, useState } from 'react'
 import type { ProgressData } from '../progress-types'
 import { isProgressResponse } from '../lib/progress-response'
 import { TrafficChart } from './TrafficChart'
+import { ExampleDashboard } from './ExampleDashboard'
 import './progress.css'
 
 function time(value: string): string { return new Date(value).toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC') }
 
 export function Progress() {
+  const [example] = useState(() => new URLSearchParams(window.location.search).get('example') === '1')
   const [data, setData] = useState<ProgressData | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [configured, setConfigured] = useState(true)
   const [expanded, setExpanded] = useState<number | null>(null)
   useEffect(() => {
+    if (example) return
     let disposed = false
     let timer: ReturnType<typeof setTimeout>
     let controller: AbortController
@@ -39,9 +42,10 @@ export function Progress() {
     }
     void poll()
     return () => { disposed = true; clearTimeout(timer); controller?.abort() }
-  }, [])
+  }, [example])
   const needsAttention = data && !['Ready', 'Running', 'Checking', 'Finished', 'Saved export'].includes(data.status)
   const hasOutcomes = data?.rows.some(row => ['Goal not met', 'Request errors', 'See saved results'].includes(row.outcome))
+  if (example) return <ExampleDashboard />
   return <main className="progress-page" id="progress-main" tabIndex={-1}>
     <header className="progress-heading"><h1>{data?.name ?? 'Benchmark progress'}</h1>{!data ? <span role="status">{error ? 'Unavailable' : !configured ? 'Not connected' : 'Loading…'}</span> : null}</header>
     {error ? <p className="progress-alert" role="alert">{error} {data ? 'Showing the last readable snapshot.' : ''}</p> : null}
@@ -61,12 +65,7 @@ export function Progress() {
       </section>
       </> : <p className="progress-note">Native records show observed traffic only. Harness config/state adds planned tests, repeat progress and saved outcomes. CSV replay is a separate view.</p>}
       {data.traffic.records > 0 || data.traffic.partial ? <details className="progress-secondary"><summary>Traffic timing</summary><TrafficChart traffic={data.traffic} source={data.source} /></details> : null}
-      <details className="progress-secondary"><summary>Source details</summary>
-        <p>{data.source === 'harness' ? 'Harness checkpoint' : 'Native AIPerf'} · {data.status} · refresh every 5s</p>
-        <p>File updated {time(data.savedAt)}. Last read {time(data.readAt)}.</p>
-        <p>Saved artifacts, not live process monitoring.</p>
-        {data.source === 'harness' ? <><p>Full report (replace the output path, run in the harness checkout):</p><code>make report RUN=/absolute/path/to/results</code></> : null}
-      </details>
+      <p className="progress-note">Saved snapshot · updated {time(data.savedAt)}</p>
     </> : null}
   </main>
 }

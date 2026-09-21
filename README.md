@@ -34,6 +34,11 @@ npm run dev
 Open the printed localhost URL. Replay starts with the labeled synthetic demo;
 progress stays empty until configured. Keep the server local.
 
+To preview the proposed resource/config/repeat views without a run, open
+`?example=1#progress`. The **Example** badge marks synthetic data; this mode
+does not contact the progress API or a cluster. These extra views are not yet
+wired to real artifacts. [Example scope and integration gaps](docs/progress-example.md).
+
 ## Follow a benchmark
 
 Set a **native AIPerf export directory** (containing `profile_export.jsonl`) or a

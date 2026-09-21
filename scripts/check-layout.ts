@@ -99,7 +99,7 @@ async function checkViewport(width: number, height: number, recording = false): 
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' })
   const page = await context.newPage()
   await page.goto(`${baseUrl}${recording ? '?record=1' : ''}`, { waitUntil: 'networkidle' })
-  await page.locator('select[name="run"] option[value="loaded"]').waitFor({ state: 'attached' })
+  await page.locator('select[name="run"]').waitFor({ state: 'visible' })
   await page.locator('.request-stream').first().waitFor({ state: 'visible' })
   await assertNoHorizontalOverflow(page, label)
   await assertPlaybackControls(page, label)
