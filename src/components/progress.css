@@ -27,6 +27,11 @@
 .progress-panel thead th:nth-child(3) { width: 16%; }
 .progress-panel thead th:nth-child(4) { width: 20%; }
 .progress-panel thead th:last-child { width: 10%; }
+.progress-table-compact thead th:first-child { width: 55%; }
+.progress-table-compact thead th:nth-child(2) { width: 15%; }
+.progress-table-compact thead th:nth-child(3) { width: 20%; }
+.progress-secondary { font-size: 13px; margin: 16px 0; }
+.progress-secondary > summary { cursor: pointer; min-height: 32px; color: #52636f; }
 .progress-panel th:nth-child(2), .progress-test-row td:nth-child(2) { text-align: center; font-variant-numeric: tabular-nums; }
 .progress-panel th:last-child, .progress-test-row td:last-child { text-align: right; }
 .progress-test-row th { font-weight: 500; line-height: 1.5; }
