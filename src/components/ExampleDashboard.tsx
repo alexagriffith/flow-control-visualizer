@@ -3,6 +3,8 @@ import { exampleTests } from '../lib/dashboard-example'
 import { ExampleTestDetails, type DetailTab } from './ExampleTestDetails'
 import { ResourceTable } from './ResourceTable'
 import { exampleResources } from '../lib/example-resources'
+import { exampleTraffic } from '../lib/example-traffic'
+import { TrafficChart } from './TrafficChart'
 import './example-dashboard.css'
 
 export function ExampleDashboard() {
@@ -17,7 +19,7 @@ export function ExampleDashboard() {
   return (
     <main className="progress-page example-dashboard" id="progress-main" tabIndex={-1}>
       <header className="progress-heading">
-        <h1>Workload comparison</h1>
+        <h1>Benchmark Dashboard</h1>
         <div className="example-mode">
           <span
             className="example-badge"
@@ -29,6 +31,7 @@ export function ExampleDashboard() {
         </div>
       </header>
       <ResourceTable context="example-cluster" rows={exampleResources} />
+      <TrafficChart traffic={exampleTraffic} />
       <section className="progress-panel">
         <header>
           <h2>Test plan</h2>
@@ -58,7 +61,9 @@ export function ExampleDashboard() {
                       {test.done}/3
                     </button>
                   </td>
-                  <td data-label="State">{test.state}</td>
+                  <td data-label="State"><div>{test.state}
+                    {test.state === 'Running' ? <small>Repeat {test.done + 1} · Attempt 1</small> : null}
+                  </div></td>
                   <td data-label="Config">
                     <button
                       aria-label={`View test ${index + 1} config`}

@@ -5,6 +5,7 @@ import type { ProgressData, ProgressRow } from '../src/progress-types'
 import { integer, label, object, projectedConfig, readBounded, type Json } from './progress-files'
 import { traffic } from './progress-traffic'
 import { readNativeProgress } from './progress-native'
+import { attemptIdentity, selectAttempt } from './progress-attempts'
 
 const states: Record<string, string> = {
   created: 'Ready', ready: 'Ready', checking: 'Checking', running: 'Running', complete: 'Finished',
@@ -77,7 +78,16 @@ export async function readProgress(root: string, now = Date.now()): Promise<Prog
       && Number(match[2] ?? 1) >= 1 && Number(match[2] ?? 1) <= repeats && Number(match[3]) >= 1
   })
   attempts.sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
-  const latest = attempts.at(-1) ?? null
+  const { selected: latest, currentRepeat, currentAttempt } = selectAttempt(state,
+    currentIndex === null ? null : currentIndex + 1, repeats, attempts)
+  for (const row of rows) {
+    row.attempts = attempts.filter(name => attemptIdentity(name).row === row.number).map(name => {
+      const id = attemptIdentity(name)
+      const isCurrent = currentRepeat !== null && name === latest && !completed.includes(name)
+      return { repeat: id.repeat, attempt: id.attempt,
+        state: completed.includes(name) ? 'Completed' : isCurrent ? states[statusKey] : 'Not accepted' }
+    })
+  }
   const rowNumber = latest ? Number(latest.match(/^(?:row|point)-(\d+)/)?.[1]) : 1
   const streamNames = matrix ? Object.keys(object(object(points[rowNumber - 1]).streams)) : ['']
   if (streamNames.length > 8 || streamNames.some(s => s && !/^[a-z][a-z0-9_-]{0,47}$/.test(s))) throw new Error('Unsupported stream identity')
@@ -89,6 +99,7 @@ export async function readProgress(root: string, now = Date.now()): Promise<Prog
   const recordedTraffic = await traffic(root, latest, streamNames)
   if (attempts.length !== candidates.length) recordedTraffic.partial = true
   return { configured: true, source: 'harness', currentRow: currentIndex === null ? null : currentIndex + 1,
+    currentRepeat, currentAttempt,
     name: label(config.name, 'Benchmark sweep'), status: states[statusKey],
     savedAt: stateFile.modifiedAt, readAt: new Date(now).toISOString(), stale, rows, action,
     configSource: { file: 'config.json', sha256: createHash('sha256').update(configFile.text).digest('hex'), modifiedAt: configFile.modifiedAt },

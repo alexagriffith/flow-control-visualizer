@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { exampleTests, repeatStats, trafficConfig } from './dashboard-example'
+import { exampleTraffic } from './example-traffic'
 
 describe('isolated dashboard example', () => {
   it('keeps mixed-load interactive rate matched to its baseline', () => {
@@ -23,5 +24,10 @@ describe('isolated dashboard example', () => {
     expect(stats.seconds).toBe(120)
     expect(stats.workloads.reduce((n, w) => n + w.completed, 0)).toBe(2040)
     expect(stats.workloads.map(w => w.completed / stats.seconds)).toEqual([2, 15])
+  })
+  it('associates the traffic preview with the running repeat, not completed results', () => {
+    expect(exampleTraffic.attempt).toBe('row-003-repeat-02-attempt-001')
+    expect(exampleTraffic.counts.length * exampleTraffic.secondsPerBin).toBeLessThan(120)
+    expect(exampleTests[2].done + 1).toBe(2)
   })
 })

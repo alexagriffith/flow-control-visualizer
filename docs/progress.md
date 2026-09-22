@@ -37,8 +37,9 @@ and replay-library APIs require `npm run dev`.
 |---|---|
 | Plan, state and accepted repeats | Harness `config.json` and `state.json`; accepted evidence is not a goal pass |
 | File updated | Filesystem modification time, not a process heartbeat or original acquisition time |
-| Config | Numeric load/workload/goal fields from saved `config.json`; original file SHA-256 and modification time |
-| Request starts | `metadata.request_start_ns` from standalone records or the latest harness attempt's native files |
+| Config | Allowlisted load/workload/goal fields from saved `config.json`; not an executable configuration |
+| Request starts | `metadata.request_start_ns` from standalone records or the selected harness attempt's native files |
+| Repeat / attempt | `next_repeat` plus matching attempt directories; checkpoint identity, not process health |
 
 The chart combines streams, includes failed requests with timestamps and uses up to
 60 bins anchored at the first recorded start. The y-axis is recorded starts divided
@@ -46,14 +47,23 @@ by bin width (requests/s); lines connect bin samples, not individual arrivals.
 It includes all exported request phases, not completions, target RPS or GPU activity.
 Empty bins mean no starts in the **read export**, not proof of complete collection.
 Partial/missing exports are marked. The final bin may be incomplete: do not read a
-last-bin decrease as a sustained rate change. The timestamped count table is expandable.
+last-bin decrease as a sustained rate change. Export diagnostics belong in the
+harness report, not the progress chart.
 
 Polling runs every five seconds after the previous response, with a four-second
 request timeout. Failed reads retain the last readable snapshot and show an error.
-An active checkpoint older than 30 seconds is marked stale; long work between
-checkpoints can be normal. A responding viewer does not prove the runner is alive.
+Checkpoint age alone does not raise a health alert: long work between checkpoints
+can be normal. Live monitoring is shown as not connected. A responding viewer does
+not prove the runner is alive; checkpoint state is displayed separately.
 Finished snapshots remain saved results, never “live.” After a goal miss or request-error
 stop, unrun tests remain pending; the completed test retains its outcome.
+
+When `next_repeat` is available, traffic follows that repeat in the checkpoint's
+current row, including retries. No matching directory or export means no graph;
+the adapter does not substitute an earlier repeat. Finished runs retain the last
+attempt's export. Legacy checkpoints without `next_repeat` retain latest-export
+behavior without a current-repeat claim. The repeat drilldown distinguishes
+completed attempts from unaccepted directories, not inferred failures.
 
 Config views exclude endpoints, headers, model identity, dataset paths, prompts,
 observer commands and free-text notes. They are **not executable configs**. Benchmark,
@@ -68,6 +78,25 @@ Resources, config tabs and per-repeat result tables are example-only additions,
 not yet backed by the real-data adapter. See [example scope](progress-example.md).
 
 ## Access and limits
+
+### Workflow coverage
+
+Traffic uses exported start timestamps, not model names, objectives, GPUs or
+server-metric producers. Source review: harness `86247d4cf3f7561a55edd86efc55144b1cb99158`.
+
+| Harness workflow | Traffic source |
+|---|---|
+| Smoke or single-stream sweep; rate or concurrency | Checkpoint-selected attempt's native request export |
+| Synthetic or file-based single-turn inputs | Same timestamp fields; prompts never served |
+| Mixed matrix, 1–8 arbitrary streams | All streams in the selected attempt, combined |
+| Paused, resumed, failed or finished run | Saved observations; not a liveness assertion |
+| Native AIPerf without harness | Request export; no invented plan or runner state |
+| Plan/verify only, summary-only or missing records | No traffic series; no inference implied |
+
+Regression fixtures exercise the mode/workload/stream-count combinations. They
+are schema tests, not qualification of every deployment. Container/remote runs
+need locally accessible output. The resource/config/repeat example remains
+separate from these working traffic adapters. File bounds below still apply.
 
 Keep the dev server on localhost. The API accepts same-origin local GETs, exposes
 no filesystem-path parameter, executes no commands and makes no cluster requests.

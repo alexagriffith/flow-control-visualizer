@@ -8,6 +8,8 @@
 .progress-heading h1 { font-size: clamp(24px, 4vw, 34px); margin: 0 0 12px; min-width: 0; overflow-wrap: anywhere; }
 .progress-heading > span { font-weight: 600; }
 .progress-meta { color: #52636f; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; margin-bottom: 22px; }
+.progress-meta > div { display: flex; gap: 8px; }
+.progress-meta dd { margin: 0; }
 .progress-panel { border: 1px solid var(--line); background: var(--paper); padding: 22px; margin: 16px 0; border-radius: 6px; }
 .progress-current { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 30px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 18px 22px; margin: 16px 0 22px; }
 .progress-current > div:first-child { display: grid; gap: 5px; }

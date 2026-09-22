@@ -9,9 +9,14 @@ Example mode makes no progress API calls and runs no traffic or cluster commands
 
 ## Reading order
 
+- Intended use: observe an active benchmark. The preview title is Benchmark
+  dashboard; saved export polling alone does not implement real-time monitoring.
 - Resources: Serving, Routing, Objectives, Runner. One serving row per workload;
-  expand for pods. Readiness and restart counts describe the example snapshot.
+  expand for pods within a fixed-height scroll area. Readiness and restart counts
+  describe the example snapshot.
 - No overview latency or queue charts. Client results belong to completed repeats.
+- Traffic: a synthetic partial series for the running example repeat. The shared
+  chart renders exported starts in real mode; no live heartbeat is implied.
 - Test plan: status and repeat counts. Rates belong in Config, not repeated in the list.
 - View: Traffic, Objectives, Plugins, Repeats. Repeat count opens Repeats directly.
 
@@ -24,6 +29,7 @@ local checkout `fd15767e8420e8e1cfa4a505de7360ac0cc5b067`:
 | View | Source | Integration status |
 | --- | --- | --- |
 | Plan and repeat progress | expanded config.json and state.json | Existing saved-artifact adapter |
+| Repeat / attempt detail | next_repeat and matching attempt directories | Integrated checkpoint identity and attempt list; not a heartbeat |
 | Rate/concurrency mode | streams' load.rates or load.concurrency | Existing safe projection; new table is example-only |
 | Client in-flight cap | load.max_concurrency | Distinct from the router detector's maxConcurrency |
 | Objective mapping | endpoint.headers; optional kubernetes.routing.objectives | Not inferred from stream name; needs safe explicit projection |

@@ -7,10 +7,13 @@ export async function traffic(root: string, attempt: string | null, streams: str
 }
 
 export async function trafficFromFiles(root: string, files: string[], attempt: string | null): Promise<ProgressData['traffic']> {
-  const empty = { attempt, start: null, secondsPerBin: 1, counts: [], records: 0, partial: false, unavailable: 'No request records yet.' }
+  const empty = { attempt, start: null, lastStart: null, secondsPerBin: 1, counts: [], records: 0,
+    partial: false, unavailable: 'No request records yet.', availability: 'missing' as const }
   if (!files.length) return empty
   const starts: bigint[] = []
   let partial = false
+  let unreadable = false
+  let incomplete = false
   for (const file of files) {
     try {
       const { text } = await readBounded(root, file, 8 * 1024 * 1024)
@@ -26,11 +29,19 @@ export async function trafficFromFiles(root: string, files: string[], attempt: s
           const ns = BigInt(value)
           if (ns <= 0n || ns > 8640000000000000000000n) throw new Error('Invalid timestamp')
           starts.push(ns)
-        } catch { partial = true }
+        } catch {
+          partial = true
+          if (index === lines.length - 1 && !text.endsWith('\n')) incomplete = true
+          else unreadable = true
+        }
       }
-    } catch { partial = true }
+    } catch (error) {
+      partial = true
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') unreadable = true
+    }
   }
-  if (!starts.length) return { ...empty, partial, unavailable: 'Request timestamps unavailable; missing data is not zero traffic.' }
+  if (!starts.length) return { ...empty, partial, availability: unreadable ? 'unreadable' : incomplete ? 'incomplete' : 'missing',
+    unavailable: 'Request timestamps unavailable; missing data is not zero traffic.' }
   starts.sort((a, b) => a < b ? -1 : a > b ? 1 : 0)
   const first = starts[0]
   const span = Number((starts.at(-1)! - first) / 1000000000n)
@@ -38,5 +49,6 @@ export async function trafficFromFiles(root: string, files: string[], attempt: s
   const counts = Array(Math.floor(span / width) + 1).fill(0) as number[]
   for (const ns of starts) counts[Math.floor(Number((ns - first) / 1000000000n) / width)]++
   return { attempt, start: new Date(Number(first / 1000000n)).toISOString(), secondsPerBin: width,
-    counts, records: starts.length, partial, unavailable: null }
+    lastStart: new Date(Number(starts.at(-1)! / 1000000n)).toISOString(),
+    counts, records: starts.length, partial, unavailable: null, availability: 'available' }
 }

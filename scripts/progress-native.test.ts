@@ -34,6 +34,7 @@ describe('standalone native AIPerf', () => {
     const root = await fixture(true); await rm(join(root, 'profile_export.jsonl'))
     const data = await readProgress(root)
     expect(data.traffic.unavailable).toContain('Summary only')
+    expect(data.traffic.availability).toBe('summary')
     expect(data.traffic.counts).toEqual([]); expect(data.rows).toEqual([])
     expect(data.status).toBe('Saved export')
   })

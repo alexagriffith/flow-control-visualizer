@@ -1,0 +1,7 @@
+.saved-detail-scroll { max-height: 280px; overflow: auto; scrollbar-gutter: stable; }
+.progress-panel .saved-detail-table { display: table; table-layout: auto; width: 100%; }
+.progress-panel .saved-detail-table thead { display: table-header-group; position: static; width: auto; height: auto; clip-path: none; }
+.progress-panel .saved-detail-table tbody { display: table-row-group; }
+.progress-panel .saved-detail-table tr { display: table-row; }
+.progress-panel .saved-detail-table th, .progress-panel .saved-detail-table td { display: table-cell; width: auto; text-align: left; padding: 10px; }
+.progress-panel .saved-detail-table th:nth-child(n) { width: auto; }

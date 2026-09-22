@@ -18,7 +18,10 @@ export async function readNativeProgress(root: string, files: string[], now: num
     savedAt = (await readBounded(root, 'profile_export.jsonl', 8 * 1024 * 1024)).modifiedAt
   }
   const traffic = await trafficFromFiles(root, records ? ['profile_export.jsonl'] : [], null)
-  if (!records) traffic.unavailable = 'Summary only. Request timestamps require profile_export.jsonl.'
+  if (!records) {
+    traffic.unavailable = 'Summary only. Request timestamps require profile_export.jsonl.'
+    traffic.availability = 'summary'
+  }
   return { configured: true, source: 'aiperf', currentRow: null, name: 'Native AIPerf export',
     status: 'Saved export', savedAt: savedAt!, readAt: new Date(now).toISOString(), stale: false,
     rows: [], configSource: null, traffic,

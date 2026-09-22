@@ -14,6 +14,8 @@ describe('progress response boundary', () => {
     for (const value of [null, { configured: true, rows: [] }, { ...valid, traffic: null },
       { ...valid, savedAt: 'not-a-date' }, { ...valid, rows: [null] },
       { ...valid, traffic: { ...valid.traffic, counts: ['1'] } },
+      { ...valid, currentRepeat: -1 }, { ...valid, currentAttempt: 'secret' },
+      { ...valid, traffic: { ...valid.traffic, availability: 'live' } },
       { ...valid, configSource: { file: 'config.json', sha256: 'a', modifiedAt: 'bad' } }]) {
       expect(isProgressResponse(value)).toBe(false)
     }

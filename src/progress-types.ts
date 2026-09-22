@@ -7,12 +7,15 @@ export type ProgressRow = {
   status: string
   outcome: string
   config: Record<string, unknown>
+  attempts?: { repeat: number; attempt: number; state: string }[]
 }
 
 export type ProgressData = {
   configured: boolean
   source: 'harness' | 'aiperf'
   currentRow: number | null
+  currentRepeat?: number | null
+  currentAttempt?: number | null
   name: string
   status: string
   savedAt: string
@@ -24,10 +27,12 @@ export type ProgressData = {
   traffic: {
     attempt: string | null
     start: string | null
+    lastStart?: string | null
     secondsPerBin: number
     counts: number[]
     records: number
     partial: boolean
     unavailable: string | null
+    availability?: 'available' | 'missing' | 'unreadable' | 'incomplete' | 'summary'
   }
 }

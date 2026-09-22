@@ -3,7 +3,7 @@
 .resource-summary > div { display: flex; gap: 8px; }
 .resource-summary dt { color: #52636f; }
 .resource-summary dd { margin: 0; font-variant-numeric: tabular-nums; }
-.resource-scroll { overflow-x: auto; margin-top: 16px; }
+.resource-scroll { height: 280px; overflow: auto; scrollbar-gutter: stable; margin-top: 16px; }
 .resource-panel .resource-table { display: table; width: 100%; min-width: 660px; table-layout: fixed; margin: 0 auto; font-size: 13px; }
 .resource-panel .resource-table thead { display: table-header-group; position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 .resource-panel .resource-table tbody { display: table-row-group; }
